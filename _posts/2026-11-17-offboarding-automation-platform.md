@@ -17,8 +17,8 @@ Manual offboarding does not scale and does not stay consistent. Different techni
 
 The fix sounds simple: automate it. The hard part is that offboarding automation is inherently destructive. A bug does not throw an error, it disables the wrong account, deletes the wrong data, or silently does nothing while reporting success. The original scope was deliberately narrow because of this: terminations only, four integrations only, internal-only hosting, no containers, no extra platforms until the core workflow was proven safe.
 
-![Dashboard cards for User Termination and User Onboarding workflows](/assets/img/posts/offboarding-automation-platform/workspace-cards.png)
-*The platform's workspace: termination is live, onboarding followed the same pattern once the core safety model was proven out.*
+![Full IT operations dashboard with Centralize, Automate, Control hero banner and workspace cards](/assets/img/posts/offboarding-automation-platform/dashboard-light.png)
+*The full workspace: termination is live, onboarding followed the same pattern once the core safety model was proven out, and each new Tool gets its own card here automatically.*
 
 ## Core architecture
 
@@ -73,8 +73,22 @@ Authentication is deliberately simple for an internal-only tool: local username/
 ![Administration page listing local accounts with role, status, and last login](/assets/img/posts/offboarding-automation-platform/admin-users.png)
 *The whole local user model in one view: three roles, no hard delete, and a disable path that preserves audit history instead of erasing an account.*
 
-![A seven-step onboarding request preview form with no submit action yet wired up](/assets/img/posts/offboarding-automation-platform/onboarding-form.png)
-*The onboarding Tool, deliberately shipped as preview-only first: it can prepare and review a request, but intentionally can't save or submit one yet until that path gets the same safety treatment termination did.*
+The onboarding Tool is a good look at that pattern in practice: shipped as preview-only first, a full seven-step request wizard that can prepare and review a request end to end, but deliberately can't save or submit one yet, until that path earns the same safety treatment termination did.
+
+![Step one of the onboarding wizard: employee identity and location](/assets/img/posts/offboarding-automation-platform/onboarding-step1.png)
+*Step 1 of 7: employee identity, reporting line, and work location.*
+
+![Step four of the onboarding wizard: phone system extension configuration](/assets/img/posts/offboarding-automation-platform/onboarding-step4-goto.png)
+*Step 4: phone system provisioning, external number and internal extension handled separately.*
+
+![Step five of the onboarding wizard: corporate mobile device decision](/assets/img/posts/offboarding-automation-platform/onboarding-step5-mobile.png)
+*Step 5: line and physical device chosen independently, since not every new hire needs both.*
+
+![Step six of the onboarding wizard: equipment and software selection](/assets/img/posts/offboarding-automation-platform/onboarding-step6-equipment.png)
+*Step 6: hardware and deployment type, the last data-entry step before review.*
+
+![Step seven of the onboarding wizard: a full review screen with every section editable](/assets/img/posts/offboarding-automation-platform/onboarding-step7-review.png)
+*Step 7: the review screen pulls every prior step into one editable summary, exactly the pattern the termination workflow already used for its own review step.*
 
 ![A client record view with Overview, Endpoint, Plugins, Automations, and Settings tabs](/assets/img/posts/offboarding-automation-platform/client-record.png)
 *Each client gets its own scoped record once the platform moved to a multi-site Master model, rather than one undifferentiated database of everyone's accounts.*
@@ -84,6 +98,9 @@ Authentication is deliberately simple for an internal-only tool: local username/
 The platform now runs as a small Master-and-Endpoint model: a central Master holds the Tool catalog, client authorization, and centralized automation history, while each site runs its own Endpoint with local execution authority that keeps working if the Master is briefly unreachable. Getting a new Tool version from the catalog onto a live Endpoint safely needed the same discipline as the termination workflow itself: a single-use, time-limited enrollment code; authenticated heartbeats instead of an always-open connection; and package validation (size limits, hash and manifest checks, path-traversal and symlink rejection) before anything is activated.
 
 That validation step caught something interesting on its first real run: a new Tool package passed every integrity check, correct hash, correct size, it just failed the endpoint's own package validator because the build had included test files the validator didn't recognize as safe to ship. The lesson wasn't "write better tests," it was that passing your own build pipeline and passing the actual deployed validator are two different claims, and only one of them matters at activation time.
+
+![Master's Plugin Management view showing the catalog, versions, and client assignment counts](/assets/img/posts/offboarding-automation-platform/plugin-management-dark.png)
+*The Master's view of the world: what's in the catalog, which version is latest, and how many clients and endpoints actually have it installed, three numbers that are allowed to disagree with each other and often do.*
 
 ![Recent automation runs showing completed and failed terminations with timestamps](/assets/img/posts/offboarding-automation-platform/recent-automations.png)
 *Every run, successful or not, lands in the same audit trail instead of only the successful ones getting recorded.*
